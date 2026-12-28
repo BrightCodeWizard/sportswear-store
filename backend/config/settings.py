@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts'
+    'accounts',
+    'catalog', 
 ]
 
 MIDDLEWARE = [
@@ -134,3 +135,6 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = 'accounts.User' 
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
