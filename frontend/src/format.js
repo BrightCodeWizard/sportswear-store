@@ -1,0 +1,1 @@
+export const cedis = (pesewas) => `GHS ${(pesewas / 100).toFixed(2)}`;
