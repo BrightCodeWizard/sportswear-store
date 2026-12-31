@@ -44,7 +44,10 @@ INSTALLED_APPS = [
     'rest_framework', 
     'corsheaders',  
     'cart',
+    'orders', 
 ] 
+
+
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
@@ -151,4 +154,5 @@ MAILERS = {
 AUTH_USER_MODEL = 'accounts.User' 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+DELIVERY_FEE = 2000  # pesewas (GHS 20)
 
