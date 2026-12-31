@@ -7,3 +7,10 @@ h1 a, a.card { text-decoration: none; }
 .sizes button.active { background: #111; color: white; }
 .sizes button:disabled { border-color: #bbb; color: #999; text-decoration: line-through; cursor: not-allowed; }
 
+
+
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+nav { display: flex; gap: 16px; align-items: center; }
+.form { display: flex; flex-direction: column; gap: 12px; max-width: 320px; }
+.form input, .form button, nav button { padding: 10px; font: inherit; }
+.error { color: #b00020; margin: 0; }
