@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Product from "./pages/Product";
 import Register from "./pages/Register";
+import Cart from "./pages/Cart";
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -15,6 +16,7 @@ export default function App() {
           <Link to="/">Sportswear Store</Link>
         </h1>
         <nav>
+          <Link to="/cart">Cart</Link>
           {user ? (
             <>
               <span>Hi, {user.name || user.email}</span>
@@ -33,6 +35,7 @@ export default function App() {
         <Route path="/products/:slug" element={<Product />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/cart" element={<Cart />} />
       </Routes>
     </main>
   );

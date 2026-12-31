@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'catalog',
     'rest_framework', 
     'corsheaders',  
+    'cart',
 ] 
 
 REST_FRAMEWORK = {

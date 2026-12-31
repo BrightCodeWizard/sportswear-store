@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import axios from "axios";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import api from "../api";
+import { useAuth } from "../auth";
 import { cedis } from "../format";
-
-const API_URL = import.meta.env.VITE_API_URL;
 
 export default function Product() {
   const { slug } = useParams();
   const [product, setProduct] = useState(null);
   const [selected, setSelected] = useState(null);
   const [message, setMessage] = useState("Loading...");
+  const [notice, setNotice] = useState("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/products/${slug}/`)
+    api
+      .get(`/products/${slug}/`)
       .then((response) => {
         setProduct(response.data);
         setMessage("");
@@ -25,6 +27,16 @@ export default function Product() {
 
   const photo = product.images.find((i) => i.is_primary) || product.images[0];
   const price = selected ? selected.price : product.base_price;
+
+  async function addToCart() {
+    if (!user) return navigate("/login");
+    try {
+      await api.post("/cart/items/", { variant: selected.id });
+      setNotice("Added to your cart.");
+    } catch (error) {
+      setNotice(error.response?.data?.non_field_errors?.[0] || "Could not add to cart.");
+    }
+  }
 
   return (
     <>
@@ -44,7 +56,10 @@ export default function Product() {
                 key={variant.id}
                 className={selected?.id === variant.id ? "active" : ""}
                 disabled={!variant.in_stock}
-                onClick={() => setSelected(variant)}
+                onClick={() => {
+                  setSelected(variant);
+                  setNotice("");
+                }}
               >
                 {variant.size} {variant.colour}
               </button>
@@ -52,6 +67,10 @@ export default function Product() {
           </div>
 
           <p>{selected ? `Selected: ${selected.size}, ${selected.colour}` : "No size selected yet."}</p>
+          <button className="primary" disabled={!selected} onClick={addToCart}>
+            Add to cart
+          </button>
+          {notice && <p>{notice}</p>}
         </div>
       </div>
     </>

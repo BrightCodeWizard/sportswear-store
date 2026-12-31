@@ -14,3 +14,10 @@ nav { display: flex; gap: 16px; align-items: center; }
 .form { display: flex; flex-direction: column; gap: 12px; max-width: 320px; }
 .form input, .form button, nav button { padding: 10px; font: inherit; }
 .error { color: #b00020; margin: 0; }
+
+
+.primary { margin-top: 8px; padding: 12px 20px; background: #111; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+.primary:disabled { background: #bbb; cursor: not-allowed; }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: white; border-radius: 8px; padding: 16px; margin-bottom: 8px; }
+.qty { display: flex; align-items: center; gap: 8px; }
+.qty button { padding: 6px 12px; }
