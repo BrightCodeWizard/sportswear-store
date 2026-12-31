@@ -5,6 +5,9 @@ import Login from "./pages/Login";
 import Product from "./pages/Product";
 import Register from "./pages/Register";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -16,6 +19,7 @@ export default function App() {
           <Link to="/">Sportswear Store</Link>
         </h1>
         <nav>
+          {user && <Link to="/orders">My orders</Link>} 
           <Link to="/cart">Cart</Link>
           {user ? (
             <>
@@ -36,6 +40,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/orders" element={<Orders />} />
       </Routes>
     </main>
   );

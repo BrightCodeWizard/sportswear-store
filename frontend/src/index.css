@@ -21,3 +21,6 @@ nav { display: flex; gap: 16px; align-items: center; }
 .line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: white; border-radius: 8px; padding: 16px; margin-bottom: 8px; }
 .qty { display: flex; align-items: center; gap: 8px; }
 .qty button { padding: 6px 12px; }
+
+
+.order { margin-bottom: 16px; } 

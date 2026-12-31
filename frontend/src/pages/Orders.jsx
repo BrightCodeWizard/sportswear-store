@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../api";
+import { useAuth } from "../auth";
+import { cedis } from "../format";
+
+export default function Orders() {
+  const { user } = useAuth();
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    api
+      .get("/orders/")
+      .then((response) => setOrders(response.data.results))
+      .catch(() => setError("Could not load your orders."));
+  }, [user]);
+
+  if (!user) return <p><Link to="/login">Log in</Link> to see your orders.</p>;
+  if (!orders) return <p>{error || "Loading..."}</p>;
+
+  return (
+    <>
+      <h2>My orders</h2>
+      {orders.length === 0 && <p>No orders yet. <Link to="/">Start shopping</Link></p>}
+
+      {orders.map((order) => (
+        <div className="card order" key={order.id}>
+          <h3>Order #{order.id}: {order.status}</h3>
+          {order.items.map((item) => (
+            <div key={item.id}>
+              {item.quantity} × {item.name} ({item.size}, {item.colour}) at {cedis(item.unit_price)}
+            </div>
+          ))}
+          <p>Delivery to {order.street}, {order.city}, {order.region} · {order.phone}</p>
+          <strong>
+            Total: {cedis(order.total)} (includes {cedis(order.delivery_fee)} delivery)
+          </strong>
+        </div>
+      ))}
+    </>
+  );
+}
