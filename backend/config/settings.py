@@ -44,10 +44,12 @@ INSTALLED_APPS = [
     'rest_framework', 
     'corsheaders',  
     'cart',
-    'orders', 
+    'orders',
+    'payments', 
 ] 
 
-
+PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
+FRONTEND_URL = "http://localhost:5173"
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",

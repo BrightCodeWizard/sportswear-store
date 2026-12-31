@@ -17,12 +17,23 @@ export default function Orders() {
       .catch(() => setError("Could not load your orders."));
   }, [user]);
 
+  async function pay(order) {
+    setError("");
+    try {
+      const { data } = await api.post("/payments/initialize/", { order: order.id });
+      window.location.href = data.authorization_url; // off to Paystack
+    } catch (err) {
+      setError(err.response?.data?.detail || "Could not start the payment.");
+    }
+  }
+
   if (!user) return <p><Link to="/login">Log in</Link> to see your orders.</p>;
   if (!orders) return <p>{error || "Loading..."}</p>;
 
   return (
     <>
       <h2>My orders</h2>
+      {error && <p className="error">{error}</p>}
       {orders.length === 0 && <p>No orders yet. <Link to="/">Start shopping</Link></p>}
 
       {orders.map((order) => (
@@ -37,8 +48,13 @@ export default function Orders() {
           <strong>
             Total: {cedis(order.total)} (includes {cedis(order.delivery_fee)} delivery)
           </strong>
+          {order.status === "pending" && (
+            <p>
+              <button className="primary" onClick={() => pay(order)}>Pay now</button>
+            </p>
+          )}
         </div>
       ))}
     </>
   );
-}
+} 
