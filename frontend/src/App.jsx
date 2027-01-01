@@ -17,7 +17,7 @@ export default function App() {
     <main>
       <header>
         <h1>
-          <Link to="/">Sportswear Store</Link>
+          <Link to="/">TTJ</Link> 
         </h1>
         <nav>
           {user && <Link to="/orders">My orders</Link>} 

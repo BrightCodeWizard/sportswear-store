@@ -59,12 +59,12 @@ export default function Cart() {
           </div>
           <strong>{cedis(item.line_total)}</strong>
         </div>
-      ))}
+      ))} 
     
     {items.length > 0 && (
         <>
           <h3>Total: {cedis(total)}</h3>
-          <Link to="/checkout">Checkout</Link>
+          <Link className="button primary" to="/checkout"> </Link>
         </>
       )}
       
