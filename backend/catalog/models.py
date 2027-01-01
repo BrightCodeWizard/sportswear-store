@@ -39,13 +39,15 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"Image of {self.product}"
-
+ 
 
 class Variant(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
     sku = models.CharField(max_length=50, unique=True)
     size = models.CharField(max_length=20)
     colour = models.CharField(max_length=40)
+    def __str__(self):
+        return f"{self.product.name} ({self.size}, {self.colour})"
     price_override = models.PositiveIntegerField(
         null=True, blank=True, help_text="Pesewas. Leave empty to use the product price"
     )

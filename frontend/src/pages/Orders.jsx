@@ -52,7 +52,8 @@ export default function Orders() {
           <strong>
             Total: {cedis(order.total)} (includes {cedis(order.delivery_fee)} delivery)
           </strong>
-          {order.status === "pending" && (
+                    {order.expired && <p className="error">This order has expired. Please order again.</p>}
+          {order.status === "pending" && !order.expired && (
             <p>
               <button className="primary" onClick={() => pay(order)}>Pay now</button>
             </p>

@@ -12,6 +12,9 @@ from orders.models import Order
 from . import paystack
 from .models import Payment
 from .services import confirm_payment
+from orders.holds import hold_cutoff
+
+
 
 
 def error(message, code=status.HTTP_400_BAD_REQUEST):
@@ -27,6 +30,9 @@ def initialize_payment(request):
     order = get_object_or_404(Order, pk=order_id, user=request.user)
     if order.status != Order.Status.PENDING:
         return error("This order is not waiting for payment.")
+
+        if order.created_at < hold_cutoff():
+            return error("This order has expired. Please order again.")
 
     # A new reference for every attempt
     reference = f"order-{order.id}-{secrets.token_hex(6)}"
