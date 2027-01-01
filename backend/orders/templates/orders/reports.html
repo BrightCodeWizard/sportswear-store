@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div class="module">
+  <table>
+    <caption>Summary</caption>
+    <tr><th>Sales this month (including delivery)</th><td>{{ sales_month }}</td></tr>
+    <tr><th>Sales all time (including delivery)</th><td>{{ sales_all }}</td></tr>
+    <tr><th>Paid orders, all time</th><td>{{ orders_sold }}</td></tr>
+    <tr><th>Orders waiting to be packed</th><td>{{ to_pack }}</td></tr>
+    <tr><th>Payments needing attention</th><td>{{ attention }}</td></tr>
+  </table>
+</div>
+
+<div class="module">
+  <table>
+    <caption>Best sellers</caption>
+    <tr><th>Item</th><th>Units sold</th><th>Money</th></tr>
+    {% for row in best_sellers %}
+      <tr><td>{{ row.name }} ({{ row.size }}, {{ row.colour }})</td><td>{{ row.units }}</td><td>{{ row.money }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3">Nothing sold yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="module">
+  <table>
+    <caption>Running low (5 or fewer)</caption>
+    <tr><th>Item</th><th>Left</th></tr>
+    {% for v in low_stock %}
+      <tr><td>{{ v.product.name }} ({{ v.size }}, {{ v.colour }})</td><td>{{ v.stock_qty }}</td></tr>
+    {% empty %}
+      <tr><td colspan="2">Everything is well stocked.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
