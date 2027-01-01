@@ -1,64 +1,54 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api";
+import { useAuth } from "../auth";
 import Button from "../components/Button";
 import Carousel from "../components/Carousel";
+import CategoryTiles from "../components/CategoryTiles";
+import Photo from "../components/Photo";
 import ProductCard from "../components/ProductCard";
+import useProducts from "../useProducts";
 
 export default function Home({ categories }) {
-  const [newest, setNewest] = useState([]);
-  const [sale, setSale] = useState([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    Promise.all([api.get("/products/"), api.get("/products/?sale=1")])
-      .then(([all, offers]) => {
-        setNewest(all.data.results.slice(0, 4));
-        setSale(offers.data.results);
-      })
-      .catch(() => setError("Could not reach the server. Is Django running?"));
-  }, []);
+  const { user } = useAuth();
+  const newest = useProducts();
+  const sale = useProducts("?sale=1");
+  const topRated = useProducts("?sort=rating");
+  const firstName = user?.name?.split(" ")[0];
 
   return (
-    <>
-      <section className="hero">
-        <img src="/hero.svg" alt="" />
+    <div className="wide">
+      <section className="hero banner">
+        <Photo name="home-banner" />
         <div className="hero-text">
-          <h1>Move your way.</h1>
-          <p>Sportswear made for training, match day and every day after.</p>
-          <Button to="/shop" variant="primary">Shop now</Button>
+          <h1>{firstName ? `Welcome back, ${firstName}` : "New season"}</h1>
+          <p>Fresh kit for your next session.</p>
+          <Button to="/shop" className="light">Shop new in</Button>
         </div>
       </section>
-
-      {error && <p className="error">{error}</p>}
 
       <section>
         <h2>Shop by category</h2>
-        <div className="tiles">
-          {categories.map((c) => (
-            <Link className="tile" key={c.id} to={`/shop?category=${c.slug}`}>
-              {c.image && <img src={c.image} alt="" loading="lazy" />}
-              <span>{c.name}</span>
-            </Link>
-          ))}
-        </div>
+        <CategoryTiles categories={categories} />
       </section>
 
-      <section>
-        <div className="section-head">
-          <h2>New arrivals</h2>
-          <Link to="/shop">See all</Link>
-        </div>
-        <div className="grid">
-          {newest.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </section>
+      <Carousel title="New arrivals">
+        {newest.map((p) => <ProductCard key={p.id} product={p} />)}
+      </Carousel>
 
       {sale.length > 0 && (
-        <Carousel title="On sale now">
-          {sale.map((p) => <ProductCard key={p.id} product={p} />)}
-        </Carousel>
+        <section>
+          <div className="section-head">
+            <h2>Sale</h2>
+            <Link to="/shop?sale=1">See all</Link>
+          </div>
+          <div className="grid">
+            {sale.slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
       )}
-    </>
+
+      <Carousel title="Top rated">
+        {topRated.map((p) => <ProductCard key={p.id} product={p} />)}
+      </Carousel>
+    </div>
   );
 }

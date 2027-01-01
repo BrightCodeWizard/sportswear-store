@@ -3,8 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../auth";
 import Button from "../components/Button";
+import Carousel from "../components/Carousel";
 import Price from "../components/Price";
+import ProductCard from "../components/ProductCard";
 import Stars from "../components/Stars";
+import useProducts from "../useProducts";
 
 const unique = (values) => [...new Set(values)];
 
@@ -13,11 +16,11 @@ export default function Product() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
-  const [photo, setPhoto] = useState(0);
   const [colour, setColour] = useState("");
   const [size, setSize] = useState("");
   const [message, setMessage] = useState("Loading...");
   const [notice, setNotice] = useState("");
+  const all = useProducts();
 
   useEffect(() => {
     api
@@ -44,6 +47,7 @@ export default function Product() {
     try {
       await api.post("/cart/items/", { variant: selected.id });
       setNotice("Added to your cart.");
+      window.dispatchEvent(new Event("cart-changed"));
     } catch (error) {
       setNotice(error.response?.data?.non_field_errors?.[0] || "Could not add to cart.");
     }
@@ -51,29 +55,19 @@ export default function Product() {
 
   return (
     <>
-      <p><Link to={`/shop?category=${product.category.slug}`}>← {product.category.name}</Link></p>
+      <p className="crumbs"><Link to="/shop">Shop</Link> / <Link to={`/shop?category=${product.category.slug}`}>{product.category.name}</Link></p>
       <div className="detail">
         <div className="gallery">
-          {images[photo] && <img className="main-photo" src={images[photo].image} alt={product.name} />}
-          <div className="thumbs">
-            {images.map((image, index) => (
-              <button
-                type="button"
-                key={image.id}
-                className={index === photo ? "chosen" : ""}
-                aria-label={`Photo ${index + 1}`}
-                onClick={() => setPhoto(index)}
-              >
-                <img src={image.image} alt="" />
-              </button>
-            ))}
-          </div>
+          {images.map((image, index) => (
+            <img key={image.id} src={image.image} alt={`${product.name}, photo ${index + 1}`} />
+          ))}
         </div>
 
-        <div>
+        <div className="buy">
+          <p className="muted">{product.category.name}</p>
           <h1>{product.name}</h1>
-          <Stars rating={product.rating} count={product.rating_count} />
           <p className="big"><Price price={price} was={product.base_price} /></p>
+          <Stars rating={product.rating} count={product.rating_count} />
 
           <h3>Colour: {colour}</h3>
           <div className="chips">
@@ -92,8 +86,8 @@ export default function Product() {
             ))}
           </div>
 
-          <h3>Size</h3>
-          <div className="chips">
+          <h3>Select size</h3>
+          <div className="size-grid">
             {sizes.map((s) => (
               <Button
                 key={s}
@@ -111,26 +105,35 @@ export default function Product() {
 
           <p>
             <Button variant="primary" full disabled={!selected} onClick={addToCart}>
-              {selected ? "Add to cart" : "Choose a size"}
+              {selected ? "Add to cart" : "Select a size"}
             </Button>
           </p>
           {notice && <p role="status">{notice} <Link to="/cart">View cart</Link></p>}
 
-          <h3>Description</h3>
-          <p>{product.description}</p>
-
-          <h3>Details</h3>
-          <table className="facts">
-            <tbody>
-              <tr><th>Brand</th><td>{product.brand.name}</td></tr>
-              <tr><th>Category</th><td>{product.category.name}</td></tr>
-              <tr><th>Colours</th><td>{colours.join(", ")}</td></tr>
-              <tr><th>Sizes</th><td>{sizes.join(", ")}</td></tr>
-              <tr><th>Rating</th><td><Stars rating={product.rating} count={product.rating_count} /></td></tr>
-            </tbody>
-          </table>
+          <details open>
+            <summary>Description</summary>
+            <p>{product.description}</p>
+          </details>
+          <details>
+            <summary>Product details</summary>
+            <table className="facts">
+              <tbody>
+                <tr><th>Brand</th><td>{product.brand.name}</td></tr>
+                <tr><th>Category</th><td>{product.category.name}</td></tr>
+                <tr><th>Colours</th><td>{colours.join(", ")}</td></tr>
+                <tr><th>Sizes</th><td>{sizes.join(", ")}</td></tr>
+                <tr><th>Rating</th><td><Stars rating={product.rating} count={product.rating_count} /></td></tr>
+              </tbody>
+            </table>
+          </details>
         </div>
       </div>
+
+      {all.length > 1 && (
+        <Carousel title="You may also like">
+          {all.filter((p) => p.id !== product.id).map((p) => <ProductCard key={p.id} product={p} />)}
+        </Carousel>
+      )}
     </>
   );
 }

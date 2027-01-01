@@ -32,6 +32,7 @@ export default function Cart() {
       setNotice(error.response?.data?.non_field_errors?.[0] || "Something went wrong.");
     }
     await loadCart();
+    window.dispatchEvent(new Event("cart-changed"));
   }
 
   const setQuantity = (item, quantity) =>

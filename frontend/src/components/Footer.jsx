@@ -1,21 +1,24 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
 
-export default function Footer() {
+export default function Footer({ categories }) {
   return (
     <footer>
-      <div className="wrap">
+      <div className="wide">
         <div>
           <Logo />
-          <p className="muted">Sportswear for training and everyday life.</p>
+          <p>Sportswear for training and everyday life.</p>
         </div>
         <div>
           <h4>Shop</h4>
-          <Link to="/shop">All products</Link>
-          <Link to="/shop?sale=1">Sale</Link>
+          <Link to="/shop">New in</Link>
+          {categories.map((c) => (
+            <Link key={c.id} to={`/shop?category=${c.slug}`}>{c.name}</Link>
+          ))}
         </div>
         <div>
-          <h4>Your account</h4>
+          <h4>Account</h4>
+          <Link to="/register">Join TTJ</Link>
           <Link to="/cart">Cart</Link>
           <Link to="/orders">My orders</Link>
         </div>

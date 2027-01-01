@@ -35,9 +35,9 @@ export default function Orders() {
 
   return (
     <>
-      <h2>My orders</h2>
+      <h1>My orders</h1>
       {error && <p className="error">{error}</p>}
-      {orders.length === 0 && <p>No orders yet. <Link to="/">Start shopping</Link></p>}
+      {orders.length === 0 && <p>No orders yet. <Link to="/shop">Start shopping</Link></p>}
 
       {orders.map((order) => (
         <div className="card order" key={order.id}>

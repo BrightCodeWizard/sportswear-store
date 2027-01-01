@@ -6,6 +6,7 @@ import Navbar from "./components/Navbar";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Home from "./pages/Home";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Orders from "./pages/Orders";
 import Payment from "./pages/Payment";
@@ -32,20 +33,22 @@ export default function App() {
   return (
     <>
       <Navbar categories={categories} />
-      <main className="wrap">
+      <main>
         <Routes>
-          <Route path="/" element={<Home categories={categories} />} />
-          <Route path="/shop" element={<Shop categories={categories} />} />
-          <Route path="/products/:slug" element={<Product key={pathname} />} />
+          {/* These two use the whole width of the screen */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/home" element={<Home categories={categories} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/payment" element={<Payment />} />
+          <Route path="/shop" element={<div className="wide"><Shop categories={categories} /></div>} />
+          <Route path="/products/:slug" element={<div className="wide"><Product key={pathname} /></div>} />
+          <Route path="/cart" element={<div className="wide"><Cart /></div>} />
+          <Route path="/checkout" element={<div className="wide"><Checkout /></div>} />
+          <Route path="/orders" element={<div className="wide narrow"><Orders /></div>} />
+          <Route path="/payment" element={<div className="wide"><Payment /></div>} />
         </Routes>
       </main>
-      <Footer />
+      <Footer categories={categories} />
     </>
   );
 }

@@ -22,9 +22,11 @@ export default function Payment() {
 
   return (
     <>
-      <h2>Payment</h2>
-      <p>{message}</p>
-      <Link to="/orders">Go to my orders</Link>
+      <div className="notice">
+        <h1>Payment</h1>
+        <p>{message}</p>
+        <Link className="button primary" to="/orders">Go to my orders</Link>
+      </div>
     </>
   );
 }
