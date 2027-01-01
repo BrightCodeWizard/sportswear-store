@@ -2,31 +2,42 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../auth";
-import { cedis } from "../format";
+import Button from "../components/Button";
+import Price from "../components/Price";
+import Stars from "../components/Stars";
+
+const unique = (values) => [...new Set(values)];
 
 export default function Product() {
   const { slug } = useParams();
-  const [product, setProduct] = useState(null);
-  const [selected, setSelected] = useState(null);
-  const [message, setMessage] = useState("Loading...");
-  const [notice, setNotice] = useState("");
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [product, setProduct] = useState(null);
+  const [photo, setPhoto] = useState(0);
+  const [colour, setColour] = useState("");
+  const [size, setSize] = useState("");
+  const [message, setMessage] = useState("Loading...");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     api
       .get(`/products/${slug}/`)
-      .then((response) => {
-        setProduct(response.data);
-        setMessage("");
+      .then(({ data }) => {
+        setProduct(data);
+        const first = data.variants.find((v) => v.in_stock) || data.variants[0];
+        setColour(first?.colour || "");
       })
       .catch(() => setMessage("Could not load this product."));
   }, [slug]);
 
   if (!product) return <p>{message}</p>;
 
-  const photo = product.images.find((i) => i.is_primary) || product.images[0];
-  const price = selected ? selected.price : product.base_price;
+  const colours = unique(product.variants.map((v) => v.colour));
+  const sizes = unique(product.variants.map((v) => v.size));
+  const inColour = product.variants.filter((v) => v.colour === colour);
+  const selected = inColour.find((v) => v.size === size);
+  const price = selected ? selected.price : product.sale_price ?? product.base_price;
+  const images = product.images;
 
   async function addToCart() {
     if (!user) return navigate("/login");
@@ -40,37 +51,84 @@ export default function Product() {
 
   return (
     <>
-      <Link to="/">← Back to shop</Link>
+      <p><Link to={`/shop?category=${product.category.slug}`}>← {product.category.name}</Link></p>
       <div className="detail">
-        <div>{photo && <img src={photo.image} alt={product.name} />}</div>
-        <div>
-          <h2>{product.name}</h2>
-          <p>{product.brand.name} · {product.category.name}</p>
-          <strong>{cedis(price)}</strong>
-          <p>{product.description}</p>
-
-          <h3>Choose a size</h3>
-          <div className="sizes">
-            {product.variants.map((variant) => (
+        <div className="gallery">
+          {images[photo] && <img className="main-photo" src={images[photo].image} alt={product.name} />}
+          <div className="thumbs">
+            {images.map((image, index) => (
               <button
-                key={variant.id}
-                className={selected?.id === variant.id ? "active" : ""}
-                disabled={!variant.in_stock}
-                onClick={() => {
-                  setSelected(variant);
-                  setNotice("");
-                }}
+                type="button"
+                key={image.id}
+                className={index === photo ? "chosen" : ""}
+                aria-label={`Photo ${index + 1}`}
+                onClick={() => setPhoto(index)}
               >
-                {variant.size} {variant.colour}
+                <img src={image.image} alt="" />
               </button>
             ))}
           </div>
+        </div>
 
-          <p>{selected ? `Selected: ${selected.size}, ${selected.colour}` : "No size selected yet."}</p>
-          <button className="primary" disabled={!selected} onClick={addToCart}>
-            Add to cart
-          </button>
-          {notice && <p>{notice}</p>}
+        <div>
+          <h1>{product.name}</h1>
+          <Stars rating={product.rating} count={product.rating_count} />
+          <p className="big"><Price price={price} was={product.base_price} /></p>
+
+          <h3>Colour: {colour}</h3>
+          <div className="chips">
+            {colours.map((c) => (
+              <Button
+                key={c}
+                className={c === colour ? "chosen" : ""}
+                onClick={() => {
+                  setColour(c);
+                  setSize("");
+                  setNotice("");
+                }}
+              >
+                {c}
+              </Button>
+            ))}
+          </div>
+
+          <h3>Size</h3>
+          <div className="chips">
+            {sizes.map((s) => (
+              <Button
+                key={s}
+                className={s === size ? "chosen" : ""}
+                disabled={!inColour.find((v) => v.size === s)?.in_stock}
+                onClick={() => {
+                  setSize(s);
+                  setNotice("");
+                }}
+              >
+                {s}
+              </Button>
+            ))}
+          </div>
+
+          <p>
+            <Button variant="primary" full disabled={!selected} onClick={addToCart}>
+              {selected ? "Add to cart" : "Choose a size"}
+            </Button>
+          </p>
+          {notice && <p role="status">{notice} <Link to="/cart">View cart</Link></p>}
+
+          <h3>Description</h3>
+          <p>{product.description}</p>
+
+          <h3>Details</h3>
+          <table className="facts">
+            <tbody>
+              <tr><th>Brand</th><td>{product.brand.name}</td></tr>
+              <tr><th>Category</th><td>{product.category.name}</td></tr>
+              <tr><th>Colours</th><td>{colours.join(", ")}</td></tr>
+              <tr><th>Sizes</th><td>{sizes.join(", ")}</td></tr>
+              <tr><th>Rating</th><td><Stars rating={product.rating} count={product.rating_count} /></td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </>

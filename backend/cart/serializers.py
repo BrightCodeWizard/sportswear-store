@@ -9,17 +9,22 @@ class CartItemSerializer(serializers.ModelSerializer):
     colour = serializers.CharField(source="variant.colour", read_only=True)
     unit_price = serializers.SerializerMethodField()
     line_total = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+    slug = serializers.CharField(source="variant.product.slug", read_only=True)
     quantity = serializers.IntegerField(min_value=1, default=1)
 
     class Meta:
         model = CartItem
-        fields = ["id", "variant", "quantity", "name", "size", "colour", "unit_price", "line_total"]
+        fields = ["id", "variant", "quantity", "name", "size", "colour", "unit_price", "line_total", "image", "slug"]
 
     def get_unit_price(self, item):
-        variant = item.variant
-        if variant.price_override is not None:
-            return variant.price_override
-        return variant.product.base_price
+        return item.variant.price
+
+    def get_image(self, item):
+        images = sorted(item.variant.product.images.all(), key=lambda i: (not i.is_primary, i.id))
+        if not images:
+            return None
+        return self.context["request"].build_absolute_uri(images[0].image.url)
 
     def get_line_total(self, item):
         return self.get_unit_price(item) * item.quantity

@@ -15,6 +15,7 @@ class CartItemViewSet(viewsets.ModelViewSet):
         return (
             CartItem.objects.filter(user=self.request.user)
             .select_related("variant__product")
+            .prefetch_related("variant__product__images")
             .order_by("id")
         )
 

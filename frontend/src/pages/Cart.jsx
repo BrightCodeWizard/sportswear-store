@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../auth";
+import Button from "../components/Button";
 import { cedis } from "../format";
 
 export default function Cart() {
   const { user } = useAuth();
   const [items, setItems] = useState(null);
+  const [fee, setFee] = useState(0);
   const [notice, setNotice] = useState("");
 
   function loadCart() {
@@ -17,7 +19,9 @@ export default function Cart() {
   }
 
   useEffect(() => {
-    if (user) loadCart();
+    if (!user) return;
+    loadCart();
+    api.get("/orders/delivery-fee/").then((r) => setFee(r.data.delivery_fee)).catch(() => {});
   }, [user]);
 
   async function change(request) {
@@ -37,37 +41,50 @@ export default function Cart() {
   if (!user) return <p><Link to="/login">Log in</Link> to see your cart.</p>;
   if (!items) return <p>{notice || "Loading..."}</p>;
 
-  const total = items.reduce((sum, item) => sum + item.line_total, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
 
   return (
     <>
-      <h2>Your cart</h2>
+      <h1>Your cart</h1>
       {notice && <p className="error">{notice}</p>}
-      {items.length === 0 && <p>Your cart is empty. <Link to="/">Keep shopping</Link></p>}
 
-      {items.map((item) => (
-        <div className="line" key={item.id}>
-          <div>
-            <strong>{item.name}</strong>
-            <div>{item.size}, {item.colour} · {cedis(item.unit_price)}</div>
-          </div>
-          <div className="qty">
-            <button disabled={item.quantity === 1} onClick={() => setQuantity(item, item.quantity - 1)}>−</button>
-            <span>{item.quantity}</span>
-            <button onClick={() => setQuantity(item, item.quantity + 1)}>+</button>
-            <button onClick={() => remove(item)}>Remove</button>
-          </div>
-          <strong>{cedis(item.line_total)}</strong>
-        </div>
-      ))} 
-    
-    {items.length > 0 && (
+      {items.length === 0 ? (
         <>
-          <h3>Total: {cedis(total)}</h3>
-          <Link className="button primary" to="/checkout"> </Link>
+          <p>Your cart is empty.</p>
+          <Button to="/shop" variant="primary">Start shopping</Button>
         </>
+      ) : (
+        <div className="cart">
+          <div>
+            {items.map((item) => (
+              <div className="line" key={item.id}>
+                <Link to={`/products/${item.slug}`}>
+                  {item.image && <img src={item.image} alt={item.name} />}
+                </Link>
+                <div className="line-info">
+                  <strong>{item.name}</strong>
+                  <div className="muted">{item.colour}, {item.size} · {cedis(item.unit_price)}</div>
+                  <div className="qty">
+                    <Button aria-label="One fewer" disabled={item.quantity === 1} onClick={() => setQuantity(item, item.quantity - 1)}>−</Button>
+                    <span>{item.quantity}</span>
+                    <Button aria-label="One more" onClick={() => setQuantity(item, item.quantity + 1)}>+</Button>
+                    <button type="button" className="text-button" onClick={() => remove(item)}>Remove</button>
+                  </div>
+                </div>
+                <strong>{cedis(item.line_total)}</strong>
+              </div>
+            ))}
+          </div>
+
+          <div className="summary">
+            <h2>Order summary</h2>
+            <p><span>Items</span><span>{cedis(subtotal)}</span></p>
+            <p><span>Delivery</span><span>{cedis(fee)}</span></p>
+            <p className="total"><span>Total</span><span>{cedis(subtotal + fee)}</span></p>
+            <Button to="/checkout" variant="primary" full>Checkout</Button>
+          </div>
+        </div>
       )}
-      
     </>
   );
 }

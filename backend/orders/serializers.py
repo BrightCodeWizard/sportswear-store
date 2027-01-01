@@ -66,16 +66,13 @@ class OrderSerializer(serializers.ModelSerializer):
             if item.quantity > available:
                 message = f"Only {available} of {variant} available right now."
                 raise serializers.ValidationError({"non_field_errors": [message]})
-            price = variant.price_override
-            if price is None:
-                price = variant.product.base_price
             lines.append(
                 OrderItem(
                     variant=variant,
                     name=variant.product.name,
                     size=variant.size,
                     colour=variant.colour,
-                    unit_price=price,
+                    unit_price=variant.price,
                     quantity=item.quantity,
                 )
             )
