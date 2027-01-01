@@ -5,7 +5,7 @@ from rest_framework import serializers
 from cart.models import CartItem
 from catalog.models import Variant
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderUpdate
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -13,9 +13,16 @@ class OrderItemSerializer(serializers.ModelSerializer):
         model = OrderItem
         fields = ["id", "name", "size", "colour", "unit_price", "quantity"]
 
+class OrderUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderUpdate
+        fields = ["status", "created_at"]
+
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
+    updates = OrderUpdateSerializer(many=True, read_only=True)
+
 
     class Meta:
         model = Order

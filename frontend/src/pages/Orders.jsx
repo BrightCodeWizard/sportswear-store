@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../auth";
 import { cedis } from "../format";
+import OrderProgress from "../components/OrderProgress";
+
+
 
 export default function Orders() {
   const { user } = useAuth();
@@ -39,6 +42,7 @@ export default function Orders() {
       {orders.map((order) => (
         <div className="card order" key={order.id}>
           <h3>Order #{order.id}: {order.status}</h3>
+          <OrderProgress order={order} />
           {order.items.map((item) => (
             <div key={item.id}>
               {item.quantity} × {item.name} ({item.size}, {item.colour}) at {cedis(item.unit_price)}

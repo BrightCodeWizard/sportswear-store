@@ -1,9 +1,8 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderUpdate
 
 
-# Register your models here.
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
@@ -14,12 +13,22 @@ class OrderItemInline(admin.TabularInline):
         return False
 
 
+class OrderUpdateInline(admin.TabularInline):
+    model = OrderUpdate
+    extra = 0
+    can_delete = False
+    readonly_fields = ["status", "created_at"]
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ["id", "user", "status", "total", "created_at"]
     list_filter = ["status"]
     readonly_fields = ["user", "subtotal", "delivery_fee", "total", "created_at"]
-    inlines = [OrderItemInline]
+    inlines = [OrderItemInline, OrderUpdateInline]
 
     def has_add_permission(self, request):
         return False

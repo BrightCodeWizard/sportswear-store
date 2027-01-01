@@ -24,3 +24,10 @@ nav { display: flex; gap: 16px; align-items: center; }
 
 
 .order { margin-bottom: 16px; }   
+
+.progress { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.progress li { border: 1px solid #bbb; border-radius: 4px; padding: 4px 8px; color: #999; text-transform: capitalize; }
+.progress li.done { border-color: #157f3b; color: #157f3b; } 
+
+
+

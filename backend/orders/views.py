@@ -20,7 +20,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         # Customers only ever see their own orders
         return (
             Order.objects.filter(user=self.request.user)
-            .prefetch_related("items")
+            .prefetch_related("items", "updates")
             .order_by("-created_at")
         )
 
