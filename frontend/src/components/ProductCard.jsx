@@ -15,7 +15,6 @@ export default function ProductCard({ product }) {
       <h3>{product.name}</h3>
       <p className="muted">
         {product.category.name}
-        {product.rating_count > 0 && <span title="Sample rating"> · ★ {product.rating.toFixed(1)} sample</span>}
       </p>
       <Price price={product.sale_price ?? product.base_price} was={product.base_price} />
     </Link>

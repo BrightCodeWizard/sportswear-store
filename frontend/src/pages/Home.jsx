@@ -13,7 +13,6 @@ export default function Home({ categories }) {
   const { user } = useAuth();
   const newest = useProducts();
   const sale = useProducts("?sale=1");
-  const topRated = useProducts("?sort=rating");
   const firstName = user?.name?.split(" ")[0];
 
   return (
@@ -47,10 +46,6 @@ export default function Home({ categories }) {
           </div>
         </section>
       )}
-
-      <Carousel title="Top rated">
-        {topRated.map((p) => <ProductCard key={p.id} product={p} />)}
-      </Carousel>
     </div>
   );
 }

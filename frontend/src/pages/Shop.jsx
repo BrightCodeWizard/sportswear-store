@@ -70,7 +70,6 @@ export default function Shop({ categories }) {
             <option value="newest">Newest</option>
             <option value="price_low">Price: low to high</option>
             <option value="price_high">Price: high to low</option>
-            <option value="rating">Top rated</option>
           </select>
         </label>
       </div>

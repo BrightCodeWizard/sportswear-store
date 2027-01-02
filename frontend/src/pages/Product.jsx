@@ -6,7 +6,6 @@ import Button from "../components/Button";
 import Carousel from "../components/Carousel";
 import Price from "../components/Price";
 import ProductCard from "../components/ProductCard";
-import Stars from "../components/Stars";
 import useProducts from "../useProducts";
 
 const unique = (values) => [...new Set(values)];
@@ -67,7 +66,6 @@ export default function Product() {
           <p className="muted">{product.category.name}</p>
           <h1>{product.name}</h1>
           <p className="big"><Price price={price} was={product.base_price} /></p>
-          <Stars rating={product.rating} count={product.rating_count} />
 
           <h3>Colour: {colour}</h3>
           <div className="chips">
@@ -122,7 +120,6 @@ export default function Product() {
                 <tr><th>Category</th><td>{product.category.name}</td></tr>
                 <tr><th>Colours</th><td>{colours.join(", ")}</td></tr>
                 <tr><th>Sizes</th><td>{sizes.join(", ")}</td></tr>
-                <tr><th>Rating</th><td><Stars rating={product.rating} count={product.rating_count} /></td></tr>
               </tbody>
             </table>
           </details>
