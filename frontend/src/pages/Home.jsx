@@ -4,8 +4,10 @@ import Button from "../components/Button";
 import Carousel from "../components/Carousel";
 import CategoryTiles from "../components/CategoryTiles";
 import Photo from "../components/Photo";
-import ProductCard from "../components/ProductCard";
+import ProductCard from "../components/ProductCard";  
 import useProducts from "../useProducts";
+ 
+
 
 export default function Home({ categories }) {
   const { user } = useAuth();
